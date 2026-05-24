@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Modelos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Comparacion de Modelos</h1>
+    <p class="page-sub">Regresion Logistica vs Random Forest — Metricas, curvas ROC, matrices de confusion e interpretabilidad</p>
+  </div>
+  <div class="header-badge">CRISP-DM · Fase 4 &amp; 5</div>
+</div>
+
+<!-- ══ METRICS TABLE ═══════════════════════════════════════════════════════ -->
+<div class="card">
+  <h3 class="card-title">Tabla Comparativa de Metricas (conjunto de Test — 20% del dataset)</h3>
+  <table class="metrics-table">
+    <thead>
+      <tr>
+        <th>Metrica</th>
+        <th>Regresion Logistica</th>
+        <th>Random Forest</th>
+        <th>Ganador</th>
+        <th>Por que importa</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set lr = metrics.lr %}
+      {% set rf = metrics.rf %}
+      <tr>
+        <td class="metric-name">Accuracy</td>
+        <td>{{ (lr.acc * 100) | round(2) }}%</td>
+        <td>{{ (rf.acc * 100) | round(2) }}%</td>
+        <td><span class="win {% if rf.acc > lr.acc %}win-rf{% else %}win-lr{% endif %}">{% if rf.acc > lr.acc %}RF{% else %}RL{% endif %}</span></td>
+        <td class="metric-note">Enganosa en datasets desbalanceados. No usar como criterio principal.</td>
+      </tr>
+      <tr>
+        <td class="metric-name">Precision</td>
+        <td>{{ (lr.prec * 100) | round(2) }}%</td>
+        <td>{{ (rf.prec * 100) | round(2) }}%</td>
+        <td><span class="win {% if rf.prec > lr.prec %}win-rf{% else %}win-lr{% endif %}">{% if rf.prec > lr.prec %}RF{% else %}RL{% endif %}</span></td>
+        <td class="metric-note">De los que predigo como churn, cuantos realmente lo son (FP vs TP).</td>
+      </tr>
+      <tr class="row-highlight">
+        <td class="metric-name">Recall ★</td>
+        <td>{{ (lr.rec * 100) | round(2) }}%</td>
+        <td>{{ (rf.rec * 100) | round(2) }}%</td>
+        <td><span class="win {% if rf.rec > lr.rec %}win-rf{% else %}win-lr{% endif %}">{% if rf.rec > lr.rec %}RF{% else %}RL{% endif %}</span></td>
+        <td class="metric-note"><strong>La mas importante.</strong> De los que SI se van, cuantos detecto. Minimiza FN.</td>
+      </tr>
+      <tr class="row-highlight">
+        <td class="metric-name">F1-Score ★</td>
+        <td>{{ (lr.f1 * 100) | round(2) }}%</td>
+        <td>{{ (rf.f1 * 100) | round(2) }}%</td>
+        <td><span class="win {% if rf.f1 > lr.f1 %}win-rf{% else %}win-lr{% endif %}">{% if rf.f1 > lr.f1 %}RF{% else %}RL{% endif %}</span></td>
+        <td class="metric-note">Media armonica Precision/Recall. Metrica balanceada para churn.</td>
+      </tr>
+      <tr class="row-highlight">
+        <td class="metric-name">ROC-AUC ★</td>
+        <td>{{ (lr.auc * 100) | round(2) }}%</td>
+        <td>{{ (rf.auc * 100) | round(2) }}%</td>
+        <td><span class="win {% if rf.auc > lr.auc %}win-rf{% else %}win-lr{% endif %}">{% if rf.auc > lr.auc %}RF{% else %}RL{% endif %}</span></td>
+        <td class="metric-note">Capacidad discriminante global. Independiente del umbral. AUC &gt; 0.80 = bueno.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="insight-box mt-2">
+    <strong>Conclusion:</strong> Ambos modelos son competitivos (diferencias &lt; 2%). Random Forest supera en AUC y F1.
+    Regresion Logistica supera en Recall y es completamente interpretable mediante coeficientes.
+    Se recomienda usar RF para scoring automatico y RL para comunicar el razonamiento al equipo comercial.
+  </div>
+</div>
+
+<!-- ══ ANALISIS DE OVERFITTING ══════════════════════════════════════════════ -->
+<div class="card">
+  <h3 class="card-title">Analisis de Overfitting — Train vs Test</h3>
+  <div class="overfitting-grid">
+    <div class="overfit-card">
+      <div class="overfit-label">RL — AUC Train</div>
+      <div class="overfit-val" style="color:#42A5F5">0.8493</div>
+    </div>
+    <div class="overfit-arrow">→</div>
+    <div class="overfit-card">
+      <div class="overfit-label">RL — AUC Test</div>
+      <div class="overfit-val" style="color:#42A5F5">0.8414</div>
+    </div>
+    <div class="overfit-diff ok">Δ = 0.008 ✓ Sin overfitting</div>
+    <div class="overfit-card">
+      <div class="overfit-label">RF — AUC Train</div>
+      <div class="overfit-val" style="color:#EF5350">0.8955</div>
+    </div>
+    <div class="overfit-arrow">→</div>
+    <div class="overfit-card">
+      <div class="overfit-label">RF — AUC Test</div>
+      <div class="overfit-val" style="color:#EF5350">0.8448</div>
+    </div>
+    <div class="overfit-diff warn">Δ = 0.051 ⚠ Leve (controlado)</div>
+  </div>
+  <p class="overfit-note">
+    La diferencia Train-Test en AUC mide cuanto "memorizo" el modelo vs cuanto "aprendio".
+    Para RF, la diferencia de 0.051 es aceptable y se controla mediante <code>max_depth=10</code> y
+    <code>min_samples_leaf=10</code>. Sin estos parametros, la diferencia seria &gt; 0.15.
+    La validacion cruzada de 5 pliegues confirma estabilidad: RL = 0.846 ±0.012 | RF = 0.847 ±0.010.
+  </p>
+</div>
+
+<!-- ══ ROC + RADAR ══════════════════════════════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-roc"></div>
+    <div class="card-insight">
+      <span class="insight-icon">📈</span>
+      AUC &gt; 0.84 en ambos modelos. Muy por encima del clasificador aleatorio (0.50). Buen poder discriminante.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-radar"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🕸️</span>
+      RF domina en AUC y F1. RL domina en Recall. Ambos perfiles son validos segun el objetivo del negocio.
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFUSION MATRICES ═══════════════════════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-cm-lr"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🔵</span>
+      RL detecta mas churners reales (Recall alto) a costa de mas falsas alarmas (FP). Ideal para retencion.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-cm-rf"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🔴</span>
+      RF es mas preciso (menos falsas alarmas) pero pierde mas churners reales. Balance diferente.
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURE IMPORTANCE + COEF ══════════════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-fi"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🌲</span>
+      tenure y MonthlyCharges dominan la importancia. Contratos bianuales son el tercer predictor mas potente.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-coef"></div>
+    <div class="card-insight">
+      <span class="insight-icon">📐</span>
+      OR = 2.25 para Fiber Optic (aumenta el riesgo 125%). OR = 0.31 para tenure (antiguedad reduce fuertemente el riesgo).
+    </div>
+  </div>
+</div>
+
+<script>
+  const plots = {{ plots | tojson }};
+  Plotly.newPlot('chart-roc',   JSON.parse(plots.roc).data,   JSON.parse(plots.roc).layout,   {responsive:true});
+  Plotly.newPlot('chart-radar', JSON.parse(plots.radar).data, JSON.parse(plots.radar).layout, {responsive:true});
+  Plotly.newPlot('chart-cm-lr', JSON.parse(plots.cm_lr).data, JSON.parse(plots.cm_lr).layout, {responsive:true});
+  Plotly.newPlot('chart-cm-rf', JSON.parse(plots.cm_rf).data, JSON.parse(plots.cm_rf).layout, {responsive:true});
+  Plotly.newPlot('chart-fi',    JSON.parse(plots.fi).data,    JSON.parse(plots.fi).layout,    {responsive:true});
+  Plotly.newPlot('chart-coef',  JSON.parse(plots.coef).data,  JSON.parse(plots.coef).layout,  {responsive:true});
+</script>
+{% endblock %}

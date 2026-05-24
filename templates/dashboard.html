@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard General</h1>
+    <p class="page-sub">Vision ejecutiva del abandono de clientes — 7,043 registros · Dataset Telco IBM</p>
+  </div>
+  <div class="header-badge">CRISP-DM · Fase 2 &amp; 5</div>
+</div>
+
+<!-- ══ KPI CARDS ══════════════════════════════════════════════════════════ -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-danger">
+    <div class="kpi-icon">📉</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ (kpis.churn_rate * 100) | round(1) }}%</div>
+      <div class="kpi-label">Tasa de Churn</div>
+      <div class="kpi-note">1,869 de 7,043 clientes</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-warning">
+    <div class="kpi-icon">⚠️</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ "{:,}".format(kpis.high_risk) }}</div>
+      <div class="kpi-label">Clientes en Riesgo Alto</div>
+      <div class="kpi-note">Prob. churn &gt; 60% (RF)</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-info">
+    <div class="kpi-icon">💵</div>
+    <div class="kpi-body">
+      <div class="kpi-value">${{ kpis.avg_monthly | round(2) }}</div>
+      <div class="kpi-label">Cargo Mensual Promedio</div>
+      <div class="kpi-note">Rango: $18 — $119</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-success">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ "{:,}".format(kpis.total_customers) }}</div>
+      <div class="kpi-label">Clientes Totales</div>
+      <div class="kpi-note">73.5% activos y retenidos</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILA 1: Donut + Contrato + Internet ══════════════════════════════════ -->
+<div class="grid-3">
+  <div class="card">
+    <div id="chart-donut"></div>
+    <div class="card-insight">
+      <span class="insight-icon">💡</span>
+      Desbalanceo moderado (74/26). Usar F1, Recall y AUC como metricas principales, no Accuracy.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-contract"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🔑</span>
+      Los contratos mes a mes tienen 14x mas churn que los bianuales. Palanca comercial clave.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-internet"></div>
+    <div class="card-insight">
+      <span class="insight-icon">⚡</span>
+      Paradoja: la Fibra Optica (servicio premium) lidera el churn. Revisar calidad-precio.
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILA 2: Tenure + Charges ═══════════════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-tenure"></div>
+    <div class="card-insight">
+      <span class="insight-icon">📅</span>
+      El riesgo de abandono es maximo en los primeros 12 meses. Los programas de onboarding son criticos.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-charges"></div>
+    <div class="card-insight">
+      <span class="insight-icon">💰</span>
+      Clientes que abandonan tienen cargos mensuales mas altos (~$74 vs ~$61). Sensibilidad al precio.
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILA 3: Segmentacion de Riesgo ══════════════════════════════════════ -->
+<div class="grid-1">
+  <div class="card">
+    <div id="chart-risk"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🎯</span>
+      2,040 clientes en riesgo alto (&gt;60% prob. churn). Intervenir con programa de retencion inmediato.
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABLA DE RECOMENDACIONES ═════════════════════════════════════════════ -->
+<div class="card mt-2">
+  <h3 class="card-title">Recomendaciones Estrategicas</h3>
+  <table class="rec-table">
+    <thead>
+      <tr><th>Prioridad</th><th>Accion</th><th>Segmento</th><th>Impacto Estimado</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="prio prio-high">ALTA</span></td>
+        <td>Programa de retencion primeros 6 meses (onboarding premium)</td>
+        <td>Contratos mes a mes, tenure &lt; 6 meses</td>
+        <td class="impact-text">-30% churn temprano</td>
+      </tr>
+      <tr>
+        <td><span class="prio prio-high">ALTA</span></td>
+        <td>Incentivos para migrar a contrato anual o bianual</td>
+        <td>Riesgo Alto y Medio en contratos mensuales</td>
+        <td class="impact-text">-15% churn global</td>
+      </tr>
+      <tr>
+        <td><span class="prio prio-mid">MEDIA</span></td>
+        <td>Investigar satisfaccion con Fibra Optica y revisar pricing</td>
+        <td>Clientes Fiber Optic con tenure &lt; 24 meses</td>
+        <td class="impact-text">-10% churn fibra</td>
+      </tr>
+      <tr>
+        <td><span class="prio prio-mid">MEDIA</span></td>
+        <td>Bundle TechSupport + OnlineSecurity a precio especial</td>
+        <td>Clientes sin servicios de valor agregado</td>
+        <td class="impact-text">+8% retencion</td>
+      </tr>
+      <tr>
+        <td><span class="prio prio-low">BAJA</span></td>
+        <td>Migrar clientes a metodo de pago automatico</td>
+        <td>Clientes con Electronic Check</td>
+        <td class="impact-text">-5% churn</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const plots = {{ plots | tojson }};
+  Plotly.newPlot('chart-donut',    JSON.parse(plots.donut).data,    JSON.parse(plots.donut).layout,    {responsive:true, displayModeBar:false});
+  Plotly.newPlot('chart-contract', JSON.parse(plots.contract).data, JSON.parse(plots.contract).layout, {responsive:true, displayModeBar:false});
+  Plotly.newPlot('chart-internet', JSON.parse(plots.internet).data, JSON.parse(plots.internet).layout, {responsive:true, displayModeBar:false});
+  Plotly.newPlot('chart-tenure',   JSON.parse(plots.tenure).data,   JSON.parse(plots.tenure).layout,   {responsive:true, displayModeBar:false});
+  Plotly.newPlot('chart-charges',  JSON.parse(plots.charges).data,  JSON.parse(plots.charges).layout,  {responsive:true, displayModeBar:false});
+  Plotly.newPlot('chart-risk',     JSON.parse(plots.risk_seg).data, JSON.parse(plots.risk_seg).layout, {responsive:true, displayModeBar:false});
+</script>
+{% endblock %}

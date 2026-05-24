@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ChurnAI{% endblock %} — Telco Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">📡</div>
+    <div class="brand-text">
+      <span class="brand-name">ChurnAI</span>
+      <span class="brand-sub">Telco Analytics</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon">⬛</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a href="/prediccion" class="nav-item {% if request.endpoint == 'prediccion' %}active{% endif %}">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Prediccion</span>
+    </a>
+    <a href="/modelos" class="nav-item {% if request.endpoint == 'modelos' %}active{% endif %}">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Modelos</span>
+    </a>
+    <a href="/segmentacion" class="nav-item {% if request.endpoint == 'segmentacion' %}active{% endif %}">
+      <span class="nav-icon">🔵</span>
+      <span class="nav-label">Segmentacion</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="model-badge">
+      <div class="badge-dot"></div>
+      <span>Modelos activos</span>
+    </div>
+    <div class="model-tags">
+      <span class="tag">Random Forest</span>
+      <span class="tag">Reg. Logistica</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ═════════════════════════════════════════════════════════════════ -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

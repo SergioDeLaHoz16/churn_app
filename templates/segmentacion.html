@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Segmentacion{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Segmentacion por Riesgo</h1>
+    <p class="page-sub">Distribucion y perfil de clientes segun su probabilidad de churn (modelo Random Forest)</p>
+  </div>
+  <div class="header-badge">CRISP-DM · Fase 5 &amp; 6</div>
+</div>
+
+<!-- ══ LEGEND NIVELES ══════════════════════════════════════════════════════ -->
+<div class="risk-legend-bar">
+  <div class="rleg rleg-high">
+    <span class="rleg-dot"></span>
+    <div>
+      <div class="rleg-name">Riesgo Alto</div>
+      <div class="rleg-desc">Prob &gt; 60% · Intervencion INMEDIATA</div>
+    </div>
+  </div>
+  <div class="rleg rleg-mid">
+    <span class="rleg-dot"></span>
+    <div>
+      <div class="rleg-name">Riesgo Medio</div>
+      <div class="rleg-desc">Prob 30-60% · Seguimiento proactivo</div>
+    </div>
+  </div>
+  <div class="rleg rleg-low">
+    <span class="rleg-dot"></span>
+    <div>
+      <div class="rleg-name">Riesgo Bajo</div>
+      <div class="rleg-desc">Prob &lt; 30% · Programa de lealtad</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILA 1: Barras de Riesgo + Scatter ══════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-risk-bar"></div>
+    <div class="card-insight">
+      <span class="insight-icon">📊</span>
+      2,040 clientes (28.9%) en riesgo alto requieren atencion inmediata. Concentrar recursos aqui maximiza el ROI de retencion.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-scatter"></div>
+    <div class="card-insight">
+      <span class="insight-icon">🗺️</span>
+      Los clientes de riesgo alto (rojo) se agrupan en la esquina: antiguedad baja + cargos altos. Patron muy claro.
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILA 2: Boxplots ════════════════════════════════════════════════════ -->
+<div class="grid-2">
+  <div class="card">
+    <div id="chart-tenure-box"></div>
+    <div class="card-insight">
+      <span class="insight-icon">📅</span>
+      Riesgo Alto: mediana ~8 meses. Riesgo Bajo: mediana ~45 meses. La antiguedad es el factor protector mas importante.
+    </div>
+  </div>
+  <div class="card">
+    <div id="chart-charge-box"></div>
+    <div class="card-insight">
+      <span class="insight-icon">💲</span>
+      Riesgo Alto tiene cargos mensuales mas altos ($74 promedio vs $53 en Bajo). Precio como factor de insatisfaccion.
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABLA DE ACCIONES ════════════════════════════════════════════════════ -->
+<div class="card">
+  <h3 class="card-title">Plan de Accion por Nivel de Riesgo</h3>
+  <div class="action-grid">
+
+    <div class="action-card action-high">
+      <div class="action-header">
+        <span class="action-badge badge-high">ALTO · &gt;60%</span>
+        <span class="action-count">~2,040 clientes</span>
+      </div>
+      <div class="action-title">Intervencion Inmediata</div>
+      <ul class="action-list">
+        <li>Llamada del agente de retencion en las proximas 48h</li>
+        <li>Descuento del 15-20% en cargo mensual por 3 meses</li>
+        <li>Proponer migracion a contrato anual con incentivo</li>
+        <li>Asignar soporte tecnico dedicado por 30 dias</li>
+        <li>Encuesta urgente de satisfaccion (NPS)</li>
+      </ul>
+      <div class="action-impact">Impacto esperado: -25% a -35% de churn en este segmento</div>
+    </div>
+
+    <div class="action-card action-mid">
+      <div class="action-header">
+        <span class="action-badge badge-mid">MEDIO · 30-60%</span>
+        <span class="action-count">~1,635 clientes</span>
+      </div>
+      <div class="action-title">Seguimiento Proactivo</div>
+      <ul class="action-list">
+        <li>Encuesta de satisfaccion en los proximos 15 dias</li>
+        <li>Ofrecer servicio adicional gratuito por 1 mes</li>
+        <li>Comunicacion de beneficios y actualizaciones del plan</li>
+        <li>Oferta de upgrade a menor precio</li>
+        <li>Programa de referidos con beneficios</li>
+      </ul>
+      <div class="action-impact">Impacto esperado: -15% a -20% de churn en este segmento</div>
+    </div>
+
+    <div class="action-card action-low">
+      <div class="action-header">
+        <span class="action-badge badge-low">BAJO · &lt;30%</span>
+        <span class="action-count">~3,368 clientes</span>
+      </div>
+      <div class="action-title">Fidelizacion y Cross-selling</div>
+      <ul class="action-list">
+        <li>Incluir en programa de lealtad y puntos</li>
+        <li>Ofrecer servicios premium con descuento exclusivo</li>
+        <li>Comunicacion de nuevos servicios disponibles</li>
+        <li>Invitacion a beta de nuevas funcionalidades</li>
+        <li>Encuesta de satisfaccion trimestral</li>
+      </ul>
+      <div class="action-impact">Mantener satisfaccion alta para evitar migracion a riesgo medio</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MODELO DE SUPERVIVENCIA (NOTA FUTURA) ════════════════════════════════ -->
+<div class="card card-future">
+  <h3 class="card-title">Trabajo Futuro: Modelo de Supervivencia</h3>
+  <p class="future-text">
+    El modelo actual predice <strong>si</strong> un cliente abandonara (clasificacion binaria).
+    Un paso natural es implementar un <strong>Modelo de Supervivencia</strong> (Analisis Kaplan-Meier o
+    Cox Proportional Hazards) que prediga <strong>cuando</strong> ocurrira el abandono.
+    Esto permitiria priorizar intervenciones no solo por probabilidad de churn
+    sino por urgencia temporal estimada.
+  </p>
+  <div class="future-tags">
+    <span class="ftag">Kaplan-Meier</span>
+    <span class="ftag">Cox Proportional Hazards</span>
+    <span class="ftag">Time-to-Event Prediction</span>
+    <span class="ftag">SHAP Values</span>
+    <span class="ftag">LightGBM / XGBoost</span>
+    <span class="ftag">Real-time CRM Integration</span>
+  </div>
+</div>
+
+<script>
+  const plots = {{ plots | tojson }};
+  Plotly.newPlot('chart-risk-bar',   JSON.parse(plots.risk_bar).data,   JSON.parse(plots.risk_bar).layout,   {responsive:true});
+  Plotly.newPlot('chart-scatter',    JSON.parse(plots.scatter).data,    JSON.parse(plots.scatter).layout,    {responsive:true});
+  Plotly.newPlot('chart-tenure-box', JSON.parse(plots.tenure_box).data, JSON.parse(plots.tenure_box).layout, {responsive:true});
+  Plotly.newPlot('chart-charge-box', JSON.parse(plots.charge_box).data, JSON.parse(plots.charge_box).layout, {responsive:true});
+</script>
+{% endblock %}

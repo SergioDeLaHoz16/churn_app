@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Prediccion{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Prediccion en Tiempo Real</h1>
+    <p class="page-sub">Ingresa los datos de un cliente para calcular su probabilidad de abandono con ambos modelos</p>
+  </div>
+  <div class="header-badge">CRISP-DM · Fase 6</div>
+</div>
+
+<div class="pred-layout">
+
+  <!-- ══ FORMULARIO ═══════════════════════════════════════════════════════ -->
+  <div class="pred-form-card">
+    <h3 class="card-title">Datos del Cliente</h3>
+    <form method="POST" action="/prediccion" id="pred-form">
+
+      <div class="form-section">
+        <div class="form-section-title">👤 Informacion Personal</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Genero</label>
+            <select name="gender">
+              <option value="Male">Masculino</option>
+              <option value="Female">Femenino</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ciudadano Senior</label>
+            <select name="SeniorCitizen">
+              <option value="0">No</option>
+              <option value="1">Si</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tiene Pareja</label>
+            <select name="Partner">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tiene Dependientes</label>
+            <select name="Dependents">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">📋 Informacion del Servicio</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Antiguedad (meses)</label>
+            <input type="number" name="tenure" min="0" max="72" value="12" id="tenure-input">
+          </div>
+          <div class="form-group">
+            <label>Servicio Telefonico</label>
+            <select name="PhoneService">
+              <option value="Yes">Si</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Lineas Multiples</label>
+            <select name="MultipleLines">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No phone service">Sin servicio telefonico</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Servicio de Internet</label>
+            <select name="InternetService">
+              <option value="DSL">DSL</option>
+              <option value="Fiber optic">Fibra Optica</option>
+              <option value="No">Sin Internet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">🛡️ Servicios Adicionales</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Seguridad Online</label>
+            <select name="OnlineSecurity">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Backup Online</label>
+            <select name="OnlineBackup">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Proteccion de Dispositivo</label>
+            <select name="DeviceProtection">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Soporte Tecnico</label>
+            <select name="TechSupport">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Streaming TV</label>
+            <select name="StreamingTV">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Streaming Peliculas</label>
+            <select name="StreamingMovies">
+              <option value="No">No</option>
+              <option value="Yes">Si</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">💳 Facturacion</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de Contrato</label>
+            <select name="Contract">
+              <option value="Month-to-month">Mes a Mes</option>
+              <option value="One year">Un Año</option>
+              <option value="Two year">Dos Años</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Facturacion Electronica</label>
+            <select name="PaperlessBilling">
+              <option value="Yes">Si</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Metodo de Pago</label>
+            <select name="PaymentMethod">
+              <option value="Electronic check">Cheque Electronico</option>
+              <option value="Mailed check">Cheque por Correo</option>
+              <option value="Bank transfer (automatic)">Transferencia Bancaria (auto)</option>
+              <option value="Credit card (automatic)">Tarjeta de Credito (auto)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cargo Mensual ($)</label>
+            <input type="number" name="MonthlyCharges" min="18" max="119" step="0.01" value="65.50" id="charge-input">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-predict">
+        <span>⚡</span> Calcular Probabilidad de Churn
+      </button>
+    </form>
+  </div>
+
+  <!-- ══ RESULTADO ════════════════════════════════════════════════════════ -->
+  <div class="pred-result-area">
+    {% if result %}
+    <div class="result-card">
+      <div class="result-header" style="border-color: {{ result.color }}">
+        <div class="result-nivel" style="color: {{ result.color }}">
+          {% if result.nivel == 'Alto' %}🔴{% elif result.nivel == 'Medio' %}🟡{% else %}🟢{% endif %}
+          Riesgo {{ result.nivel }}
+        </div>
+        <div class="result-sub">Segun modelo Random Forest</div>
+      </div>
+
+      <!-- Gauges Plotly -->
+      <div id="chart-gauge"></div>
+
+      <!-- Probabilidades texto -->
+      <div class="prob-row">
+        <div class="prob-box prob-rf">
+          <div class="prob-val" style="color: {{ result.color }}">{{ result.prob_rf }}%</div>
+          <div class="prob-name">Random Forest</div>
+        </div>
+        <div class="prob-box prob-lr">
+          <div class="prob-val" style="color: {{ result.color }}">{{ result.prob_lr }}%</div>
+          <div class="prob-name">Reg. Logistica</div>
+        </div>
+      </div>
+
+      <!-- Acciones recomendadas -->
+      <div class="acciones-box">
+        <div class="acciones-title">
+          Acciones Recomendadas para Riesgo {{ result.nivel }}
+        </div>
+        <ul class="acciones-list">
+          {% for accion in result.acciones %}
+          <li>{{ accion }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const gaugeData = JSON.parse('{{ result.gauge | tojson | safe }}');
+      Plotly.newPlot('chart-gauge', gaugeData.data, gaugeData.layout, {responsive:true, displayModeBar:false});
+    </script>
+
+    {% else %}
+    <div class="result-placeholder">
+      <div class="placeholder-icon">🎯</div>
+      <div class="placeholder-title">Esperando datos del cliente</div>
+      <p class="placeholder-sub">
+        Completa el formulario con los datos del cliente y presiona
+        <strong>"Calcular Probabilidad de Churn"</strong> para obtener la prediccion en tiempo real
+        con ambos modelos entrenados.
+      </p>
+      <div class="placeholder-models">
+        <div class="pm-item"><span class="pm-dot pm-rf"></span> Random Forest (AUC 0.845)</div>
+        <div class="pm-item"><span class="pm-dot pm-lr"></span> Reg. Logistica (AUC 0.841)</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
